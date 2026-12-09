@@ -3,177 +3,279 @@
   "type": "device",
   "name": "Kinepolis",
   "description": {
-    "en": "Séances Kinepolis",
-    "fr": "Intégration Kinepolis pour Gladys Assistant.",
-    "de": "Kinepolis-Integration für Gladys Assistant.",
-    "es": "Integración de Kinepolis para Gladys Assistant."
+    "en": "Kinepolis cinema showtimes: films and sessions left today",
+    "fr": "Séances Kinepolis : films à l'affiche et séances restantes du jour",
+    "de": "Kinepolis-Vorstellungen: Filme und verbleibende Vorstellungen heute",
+    "es": "Sesiones de Kinepolis: películas en cartelera y sesiones de hoy"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-kinepolis:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-kinepolis/main/cover.png",
   "categories": ["leisure"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Enter the identifier of your Kinepolis cinema, as used on the Kinepolis web site. No account needed.",
+        "fr": "Saisissez l'identifiant de votre cinéma Kinepolis, tel qu'utilisé sur le site de Kinepolis. Pas de compte nécessaire.",
+        "de": "Geben Sie die Kennung Ihres Kinepolis-Kinos ein, wie auf der Kinepolis-Website. Kein Konto nötig.",
+        "es": "Introduzca el identificador de su cine Kinepolis, tal como aparece en el sitio web de Kinepolis. No requiere cuenta."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://kinepolis.com",
+          "label": {
+            "en": "Kinepolis web site",
+            "fr": "Site de Kinepolis",
+            "de": "Kinepolis-Website",
+            "es": "Sitio web de Kinepolis"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "cinema_id",
+      "type": "string",
+      "label": {
+        "en": "Cinema identifier",
+        "fr": "Identifiant du cinéma",
+        "de": "Kino-Kennung",
+        "es": "Identificador del cine"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Identifier of the cinema whose programme is read.",
+        "fr": "Identifiant du cinéma dont le programme est lu.",
+        "de": "Kennung des Kinos, dessen Programm gelesen wird.",
+        "es": "Identificador del cine cuya cartelera se lee."
+      },
+      "placeholder": {
+        "en": "e.g. lomme",
+        "fr": "ex. lomme",
+        "de": "z. B. lomme",
+        "es": "p. ej. lomme"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "timezone",
+      "type": "string",
+      "label": {
+        "en": "Time zone",
+        "fr": "Fuseau horaire",
+        "de": "Zeitzone",
+        "es": "Zona horaria"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "description": {
+        "en": "IANA time zone of the cinema, to know what \"today\" means.",
+        "fr": "Fuseau IANA du cinéma, pour savoir ce que « aujourd'hui » signifie.",
+        "de": "IANA-Zeitzone des Kinos, um \"heute\" zu bestimmen.",
+        "es": "Zona horaria IANA del cine, para saber qué significa «hoy»."
+      },
+      "placeholder": {
+        "en": "e.g. Europe/Paris",
+        "fr": "ex. Europe/Paris",
+        "de": "z. B. Europe/Berlin",
+        "es": "p. ej. Europe/Madrid"
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": "Europe/Paris"
+    },
+    {
+      "key": "api_url",
+      "type": "string",
+      "label": {
+        "en": "Service address",
+        "fr": "Adresse du service",
+        "de": "Dienstadresse",
+        "es": "Dirección del servicio"
+      },
+      "description": {
+        "en": "Base URL of the Kinepolis service. Leave the default unless told otherwise.",
+        "fr": "URL de base du service Kinepolis. Gardez la valeur par défaut sauf indication contraire.",
+        "de": "Basis-URL des Kinepolis-Dienstes. Standardwert beibehalten, sofern nichts anderes gesagt wird.",
+        "es": "URL base del servicio Kinepolis. Mantenga el valor por defecto salvo indicación contraria."
+      },
+      "placeholder": {
+        "en": "https://kinepolis.fr",
+        "fr": "https://kinepolis.fr",
+        "de": "https://kinepolis.fr",
+        "es": "https://kinepolis.fr"
+      },
+      "required": false,
+      "default": "https://kinepolis.fr"
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the programme is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du programme, en secondes (une minute minimum).",
+        "de": "Wie oft das Programm gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de la cartelera, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 3600,
       "min": 60,
-      "max": 3600
+      "max": 86400
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "new_movie",
+      "label": {
+        "en": "New film on the programme",
+        "fr": "Nouveau film à l'affiche",
+        "de": "Neuer Film im Programm",
+        "es": "Nueva película en cartelera"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A film appears on the programme of the cinema.",
+        "fr": "Un film apparaît à l'affiche du cinéma.",
+        "de": "Ein Film erscheint im Programm des Kinos.",
+        "es": "Una película aparece en la cartelera del cine."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Film title (optional)",
+            "fr": "Titre du film (facultatif)",
+            "de": "Filmtitel (optional)",
+            "es": "Título de la película (opcional)"
+          },
+          "required": false
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "title",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Film title",
+            "fr": "Titre du film",
+            "de": "Filmtitel",
+            "es": "Título de la película"
+          }
+        },
+        {
+          "key": "cinema",
+          "type": "string",
+          "label": {
+            "en": "Cinema",
+            "fr": "Cinéma",
+            "de": "Kino",
+            "es": "Cine"
+          }
+        },
+        {
+          "key": "sessions",
+          "type": "number",
+          "label": {
+            "en": "Number of sessions",
+            "fr": "Nombre de séances",
+            "de": "Anzahl Vorstellungen",
+            "es": "Número de sesiones"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_showtimes",
+      "label": {
+        "en": "Refresh the showtimes",
+        "fr": "Actualiser les séances",
+        "de": "Vorstellungen aktualisieren",
+        "es": "Actualizar las sesiones"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "Read the programme now and return what is left today.",
+        "fr": "Lit le programme maintenant et renvoie ce qui reste aujourd'hui.",
+        "de": "Liest das Programm jetzt und liefert, was heute noch läuft.",
+        "es": "Lee la cartelera ahora y devuelve lo que queda hoy."
+      },
+      "timeout_seconds": 30,
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "movies_on_programme",
+          "type": "number",
+          "label": {
+            "en": "Films on the programme",
+            "fr": "Films à l'affiche",
+            "de": "Filme im Programm",
+            "es": "Películas en cartelera"
+          }
+        },
+        {
+          "key": "sessions_left",
+          "type": "number",
+          "label": {
+            "en": "Sessions left today",
+            "fr": "Séances restantes aujourd'hui",
+            "de": "Verbleibende Vorstellungen heute",
+            "es": "Sesiones restantes hoy"
+          }
+        },
+        {
+          "key": "next_session",
+          "type": "string",
+          "label": {
+            "en": "Next session (ISO date)",
+            "fr": "Prochaine séance (date ISO)",
+            "de": "Nächste Vorstellung (ISO-Datum)",
+            "es": "Próxima sesión (fecha ISO)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "showtimes",
+      "label": {
+        "en": "Today's showtimes",
+        "fr": "Séances du jour",
+        "de": "Heutige Vorstellungen",
+        "es": "Sesiones de hoy"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Films still showing today with their times, and a refresh button.",
+        "fr": "Films encore à l'affiche aujourd'hui avec leurs horaires, et un bouton d'actualisation.",
+        "de": "Heute noch laufende Filme mit Uhrzeiten und eine Aktualisieren-Taste.",
+        "es": "Películas aún en cartelera hoy con sus horarios y un botón de actualización."
+      },
+      "icon": "film",
+      "action_timeout_seconds": 30
     }
-  ]
+  ],
+  "countries": ["BE", "FR", "ES", "NL", "LU", "CH", "PL", "CA"]
 }

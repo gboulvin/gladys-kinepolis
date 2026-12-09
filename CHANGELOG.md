@@ -13,5 +13,16 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Kinepolis integration, created from the Gladys JavaScript template.
+- Cinema device with films left today, sessions left today and minutes to the next session, read from the Kinepolis programme (cloud only, Kinepolis countries).
+- `new_movie` scene trigger, `refresh_showtimes` scene action, `showtimes` dashboard widget and a connection test button.
+- Descriptions and texts in English, French, German and Spanish.
+
+### Removed
+
+- The template demo devices, weather provider, scene entries and widget.
+
+### Changed
+
+- The SDK is already at its latest version (0.16.1).
 
 [Unreleased]: https://github.com/gboulvin/gladys-kinepolis/commits/main
