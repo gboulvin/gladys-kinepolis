@@ -1,6 +1,6 @@
 # Kinepolis
 
-Séances Kinepolis
+Kinepolis cinema showtimes in Gladys: the films still showing today, the sessions left and the next session of your cinema.
 
 ## Installation
 
@@ -10,11 +10,17 @@ Séances Kinepolis
 
 ## Configuration
 
-Open the **Configuration** tab of the integration and fill in the requested fields. Each field is explained on the screen. Save: the integration connects and shows its status.
+Open the **Configuration** tab and fill in the **cinema identifier** (the one used on the Kinepolis web site), the time zone and the refresh interval (one minute minimum, one hour by default). Click **Test the connection** to check it. The integration is cloud only and meant for Kinepolis countries (BE, FR, ES, NL, LU, CH, PL, CA). The service address is not an official public API: change it in the configuration if Kinepolis moves it.
 
 ## Usage
 
-The devices found by the integration show up in Gladys. You can add them to your dashboards and use them in your scenes.
+Discover the cinema device in Gladys: it exposes _films left today_, _sessions left today_ and _minutes to next session_.
+
+## Scenes and dashboards
+
+- **Trigger** _New film on the programme_: fired when a film appears on the programme (variables: title, cinema, sessions). The first read after a start only records the programme.
+- **Action** _Refresh the showtimes_: reads the programme now and returns the number of films, the sessions left and the next session.
+- **Widget** _Today's showtimes_: films still showing today with their times, and a refresh button.
 
 ## Help
 
