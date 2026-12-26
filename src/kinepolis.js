@@ -59,26 +59,45 @@ export async function fetchProgramme(config, fetchImpl = globalThis.fetch) {
   return normalizeProgramme(await response.json());
 }
 
+// Intl formatters hold native memory the GC does not see: build them once per
+// time zone and reuse them rather than creating one at every call.
+const timezoneChecks = new Map();
+const dayFormatters = new Map();
+const clockFormatters = new Map();
+
 function safeTimezone(timezone) {
+  if (timezoneChecks.has(timezone)) {
+    return timezoneChecks.get(timezone);
+  }
+  let safe;
   try {
     new Intl.DateTimeFormat('en', { timeZone: timezone });
-    return timezone;
+    safe = timezone;
   } catch {
-    return 'UTC';
+    safe = 'UTC';
   }
+  timezoneChecks.set(timezone, safe);
+  return safe;
+}
+
+function cachedFormatter(cache, locale, timeZone, options) {
+  let formatter = cache.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, { timeZone, ...options });
+    cache.set(timeZone, formatter);
+  }
+  return formatter;
 }
 
 const dayOf = (date, timeZone) =>
-  new Intl.DateTimeFormat('en-CA', {
-    timeZone,
+  cachedFormatter(dayFormatters, 'en-CA', timeZone, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   }).format(date);
 
 const clockOf = (date, timeZone) =>
-  new Intl.DateTimeFormat('en-GB', {
-    timeZone,
+  cachedFormatter(clockFormatters, 'en-GB', timeZone, {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
